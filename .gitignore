@@ -1,0 +1,33 @@
+# Gizli anahtarlar ve ortam değişkenleri (ASLA GitHub'a gitmez)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*
+*credentials*
+id_rsa*
+
+# Yerel geçici ve hassas çalışma verileri
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+.next/
+.cache/
+
+# Kişisel/özel notlar (repoya çıkması istenmeyen)
+ozel/
+gizli/
