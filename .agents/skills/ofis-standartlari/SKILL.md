@@ -46,3 +46,6 @@ Oturum veya iş aşaması bittiğinde `DURUM.md` dosyasını en fazla 15–20 sa
 ## Kişisel Tercihler ve Gelişen Kurallar (Zamanla Dolacak)
 *Kullanıcıyla çalıştıkça keşfedilen zevkler, yasaklar ve özel kurallar bu bölüme eklenecektir:*
 - **GitHub aktifliği zorunlu:** Her projenin temiz bir `README.md` dosyası, düzenli commit geçmişi ve güvenlik kontrolünden geçmiş GitHub bağlantısı olur (`git push` her zaman kullanıcı onayıyla yapılır).
+- **Projeye özel ton ve tasarım:** Sabit tek bir ton/tasarım dayatma; portföyde sade/editöryal, sosyal medyada enerjik, her video ve sitede içeriğin anlamına uygun ton belirle.
+- **Kesin yasaklar:** Klasik AI cümleleri, mor-mavi jenerik AI arayüz kutuları, emoji/hashtag yığını, lafı dolandırma, sıkıcı ilk 3 saniye video girişleri ve kaynaksız uydurma veri/istatistik.
+- **Sosyal medya içeriklerinde puanlama döngüsü:** Üretilen her senaryo/video/görsel önce "tutma olasılığı, ilk 3 saniye kancası, izlenme/kaydetme potansiyeli" açısından 10 üzerinden denetlenir; 8'in altındaysa teslim edilmeden önce tekrar yazılır.

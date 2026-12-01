@@ -31,3 +31,8 @@ build/
 # Kişisel/özel notlar (repoya çıkması istenmeyen)
 ozel/
 gizli/
+
+# Projeler kendi bağımsız GitHub depolarında tutulur; ai-ofis reposunda görünmez
+projeler/*
+!projeler/_sablon/
+

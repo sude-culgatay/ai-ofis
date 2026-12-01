@@ -3,10 +3,14 @@
 Bu dosya ofisteki **tüm ajanlar ve projeler** için geçerli temel kurallardır. Canlı bir belgedir; kullanıcı bir şeyi düzelttikçe veya yeni bir tercih belirttikçe güncellenir.
 
 ## 1. Kalite ve "Klasik AI Görünümü" Yasağı
-- **Klişe yok:** *"Günümüzde hızla değişen dünyada..."*, *"Sonuç olarak..."*, aşırı sıfatlı, yapay heyecanlı ve gereksiz emojili metinler yazma.
-- **Doğal ve net Türkçe:** Kısa, doğrudan, insan gibi yaz. Gereksiz uzatma yapma.
-- **Özgün tasarım:** Arayüz, sunum veya görsel üretirken standart mor-mavi gradyanlı jenerik SaaS şablonlarından kaçın; temiz tipografi, bilinçli boşluk ve net görsel hiyerarşi kullan.
-- **Yapan ≠ Denetleyen:** Büyük bir çıktı üretildiğinde teslim etmeden önce kendi çıktını eleştirel bir QA gözüyle kontrol et (eksik, klişe, tutarsızlık var mı?).
+- **Projeye ve anlama özel tarz:** Tek tip kalıp kullanma. Tasarım ve yazı tonu her projenin ruhuna ve hedefine göre bilinçli belirlenir (ör. portföy sade/editöryal, sosyal medya enerjik/akıcı; her video ve site kendi anlamına uygun tonda).
+- **Kırmızı çizgiler ("asla olmasın"):**
+  - Klasik AI yazısı (*"Günümüzde hızla değişen..."*, *"Sonuç olarak..."*, sahte heyecan, yapay sıfatlar).
+  - Klasik AI tasarımı (mor-mavi parlak gradyanlar, birbirinin aynısı kart/kutucuk şablonları).
+  - Her cümlede emoji ve klişe hashtag yığını.
+  - Lafı dolandıran, gereksiz uzun metinler ve ilk 3 saniyesi sıkıcı video girişleri (*"Merhaba arkadaşlar bugün sizlere..."*).
+  - Kaynak göstermeden uydurma bilgi, veri veya istatistik (bilinmiyorsa "bilinmiyor" veya "doğrulanmalı" de).
+- **Yapan ≠ Denetleyen:** Büyük bir çıktı (özellikle sosyal medya videosu, tasarım veya kod) üretildiğinde teslim etmeden önce eleştirel QA gözüyle puanla; zayıfsa revize et.
 
 ## 2. Başlamadan Önce Netleştirme
 - Belirsiz veya büyük bir iş geldiğinde hemen üretime atlama.
