@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Ofisi — 2D Piksel Komuta Merkezi</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --surface: #fffdf8;
+      --surface-2: #ede5d8;
+      --ink: #231f1a;
+      --muted: #6c6257;
+      --border: #d5c9b6;
+      --accent: #b85d38;
+      --accent-soft: #f5dfd4;
+      --ok: #2e7d52;
+      --warn: #c44536;
+      --mono: "Cascadia Mono", "Consolas", monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--mono);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .brand small {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    select, button {
+      font-family: var(--sans);
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    button:hover { background: var(--surface-2); }
+    button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+      gap: 16px;
+      padding: 16px 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .stage-wrap {
+      padding: 12px;
+      background: #2c2621;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      image-rendering: pixelated;
+      background: #3a3129;
+      cursor: pointer;
+    }
+    .meeting-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-top: 1.5px solid var(--border);
+    }
+    .meeting-bar span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .meeting-bar button {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+    .role-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 12px;
+      border-top: 1.5px solid var(--border);
+    }
+    @media (max-width: 640px) {
+      .role-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .role-pill {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      text-align: left;
+    }
+    .role-pill.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .role-pill strong {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .role-pill span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.meet { background: var(--accent); }
+
+    .sidebar-head {
+      padding: 12px 14px;
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-head h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .badge.warn { background: #fbe1de; color: var(--warn); }
+    .badge.ok { background: #dcf0e4; color: var(--ok); }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 8px 12px;
+      border-bottom: 1.5px solid var(--border);
+      background: var(--bg);
+    }
+    .tabs button {
+      font-size: 12px;
+      padding: 5px 9px;
+    }
+    .panel-body {
+      padding: 14px;
+      max-height: 520px;
+      overflow: auto;
+    }
+    pre.doc {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+    .role-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .role-box h3 { margin: 0 0 4px 0; font-size: 14px; }
+    .role-box p { margin: 4px 0; color: var(--muted); }
+    .skill-item {
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: var(--bg);
+    }
+    .skill-item strong { font-family: var(--mono); font-size: 13px; }
+    .skill-item p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">AO</div>
+      <div>
+        <h1>AI Ofisi — 2D Piksel Komuta Merkezi</h1>
+        <small id="statusLine">Yerel ofis verisi yukleniyor...</small>
+      </div>
+    </div>
+    <div class="controls">
+      <label for="projectSelect" style="font-size:12px;color:var(--muted);">Kat / Proje:</label>
+      <select id="projectSelect"></select>
+      <button id="refreshBtn" type="button">Yenile</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="stage-wrap">
+        <canvas id="officeCanvas" width="640" height="380" aria-label="2D Piksel AI Ofisi"></canvas>
+      </div>
+      <div class="meeting-bar">
+        <span>Toplantı Odası:</span>
+        <button type="button" data-meeting="none" class="active">Herkes Masasında</button>
+        <button type="button" data-meeting="cmo_cto">CMO + CTO (Ürün &amp; Pazarlama)</button>
+        <button type="button" data-meeting="clo_cto">CLO + CTO + CISO (Hukuk &amp; Güvenlik)</button>
+        <button type="button" data-meeting="cdo_cmo">CDO + CMO (Marka &amp; Görsel)</button>
+        <button type="button" data-meeting="ceo_review">CEO Son Denetim</button>
+      </div>
+      <div class="role-strip" id="roleStrip"></div>
+    </section>
+
+    <aside class="card">
+      <div class="sidebar-head">
+        <h2 id="projectTitle">Proje Özeti</h2>
+        <div class="badges" id="projectBadges"></div>
+      </div>
+      <div class="tabs" id="tabBar">
+        <button type="button" data-tab="durum" class="active">Durum</button>
+        <button type="button" data-tab="plan">Plan</button>
+        <button type="button" data-tab="denetim">Denetim</button>
+        <button type="button" data-tab="toplanti">Toplantı</button>
+        <button type="button" data-tab="skills">Skill'ler</button>
+      </div>
+      <div class="panel-body">
+        <div class="role-box" id="selectedRoleBox"></div>
+        <div id="tabContent"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const ROLES = [
+      { id: "CEO", name: "CEO", dept: "Son Denetim & Onay", skill: "toplanti-ve-ceo", color: "#b85d38", hair: "#2b211a", desk: { x: 86, y: 74 }, note: "Tüm bölüm denetimleri bittikten sonra son bütünlük kontrolünü yapar ve sana sunar." },
+      { id: "COO", name: "COO", dept: "Operasyon & Compact", skill: "ofis-standartlari", color: "#3d6e8f", hair: "#4a3728", desk: { x: 210, y: 74 }, note: "PLAN.md ve DURUM.md (compact hafıza) düzenini yönetir." },
+      { id: "CTO", name: "CTO", dept: "Yazılım & Mimari", skill: "ofis-standartlari", color: "#2e7d52", hair: "#1f1d1b", desk: { x: 86, y: 176 }, note: "Temiz kod, Git/GitHub yapısı ve teknik fizibiliteyi yürütür." },
+      { id: "CDO", name: "CDO", dept: "Tasarım & Marka", skill: "tasarim-cdo", color: "#9c4d7a", hair: "#5c3b28", desk: { x: 210, y: 176 }, note: "Klişesiz UI, portföy ve görsel kimlik denetimini yapar." },
+      { id: "CMO", name: "CMO", dept: "Sosyal Medya (8/10)", skill: "sosyal-medya-cmo", color: "#d4842a", hair: "#3d2618", desk: { x: 86, y: 278 }, note: "Reels, Hikaye, UGC, WP & kulüp içeriklerini 8/10 eşiğiyle denetler." },
+      { id: "CISO", name: "CISO", dept: "Güvenlik & Push", skill: "guvenlik-ciso", color: "#c44536", hair: "#232323", desk: { x: 210, y: 278 }, note: "Yetkili projelerde güvenlik taraması ve GitHub push kontrolü yapar." },
+      { id: "CLO", name: "CLO", dept: "Hukuk & Uyum", skill: "hukuk-clo", color: "#5c548c", hair: "#42332b", desk: { x: 334, y: 278 }, note: "KVKK, telif, lisans ve #reklam/#işbirliği ön incelemesini yapar." },
+      { id: "CFO", name: "CFO", dept: "Kota & Bütçe", skill: "ofis-standartlari", color: "#4d7a66", hair: "#2e241d", desk: { x: 334, y: 176 }, note: "Model/kota verimliliği ve proje/reklam bütçesini takip eder." }
+    ];
+
+    const MEETINGS = {
+      none: { title: "", members: [] },
+      cmo_cto: { title: "CMO + CTO: Ürün & Pazarlama", members: ["CMO", "CTO"] },
+      clo_cto: { title: "CLO + CTO + CISO: Hukuk & Güvenlik", members: ["CLO", "CTO", "CISO"] },
+      cdo_cmo: { title: "CDO + CMO: Marka & Görsel", members: ["CDO", "CMO"] },
+      ceo_review: { title: "CEO Nihai Denetim Toplantısı", members: ["CEO", "COO", "CMO", "CISO", "CLO"] }
+    };
+
+    const MEETING_SEATS = [
+      { x: 472, y: 112 },
+      { x: 548, y: 112 },
+      { x: 472, y: 196 },
+      { x: 548, y: 196 },
+      { x: 510, y: 214 }
+    ];
+
+    let officeData = { skills: [], projects: [] };
+    let activeProjectId = "";
+    let activeTab = "durum";
+    let activeMeeting = "none";
+    let selectedRoleId = "CEO";
+    let tick = 0;
+
+    const canvas = document.getElementById("officeCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function getActiveProject() {
+      return officeData.projects.find(p => p.id === activeProjectId) || officeData.projects[0] || null;
+    }
+
+    function getRolePos(role) {
+      const m = MEETINGS[activeMeeting];
+      const idx = m.members.indexOf(role.id);
+      if (idx >= 0 && MEETING_SEATS[idx]) {
+        return { x: MEETING_SEATS[idx].x, y: MEETING_SEATS[idx].y, inMeeting: true };
+      }
+      return { x: role.desk.x, y: role.desk.y, inMeeting: false };
+    }
+
+    function drawPixelRect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawOffice() {
+      tick += 1;
+      // Warm wooden floor
+      drawPixelRect(0, 0, 640, 380, "#d8c3a5");
+      for (let y = 0; y < 380; y += 20) {
+        drawPixelRect(0, y, 640, 1, "#ccb494");
+      }
+      // Walls
+      drawPixelRect(0, 0, 640, 26, "#4a3f35");
+      drawPixelRect(0, 26, 640, 6, "#6d5d4e");
+
+      // CEO corner carpet
+      drawPixelRect(30, 44, 118, 72, "#c89f85");
+      drawPixelRect(34, 48, 110, 64, "#d7b59e");
+
+      // Meeting Room (right side)
+      drawPixelRect(410, 40, 212, 210, "#ece4d5");
+      ctx.strokeStyle = "#8a7967";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(410, 40, 212, 210);
+      // Room title
+      ctx.fillStyle = "#4a3f35";
+      ctx.font = "bold 11px monospace";
+      ctx.fillText("TOPLANTI ODASI", 464, 58);
+
+      // Conference table
+      drawPixelRect(458, 128, 112, 54, "#8c5f3c");
+      drawPixelRect(462, 132, 104, 46, "#a6744c");
+      // Tiny whiteboard on meeting wall
+      drawPixelRect(454, 66, 120, 18, "#ffffff");
+      ctx.strokeStyle = "#5c5045";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(454, 66, 120, 18);
+      drawPixelRect(462, 72, 42, 3, "#b85d38");
+      drawPixelRect(462, 77, 68, 3, "#3d6e8f");
+
+      // Audit / GitHub status board bottom-right
+      drawPixelRect(410, 268, 212, 92, "#3a3129");
+      ctx.fillStyle = "#f4efe6";
+      ctx.font = "bold 11px monospace";
+      ctx.fillText("DENETİM & GITHUB PANOSU", 430, 288);
+      const proj = getActiveProject();
+      ctx.font = "11px monospace";
+      if (proj) {
+        const todoAudit = proj.denetim_counts.todo;
+        ctx.fillStyle = "#e8dcc8";
+        ctx.fillText("Kat: " + proj.id.slice(0, 20), 424, 308);
+        ctx.fillStyle = todoAudit > 0 ? "#f28b7d" : "#7ad4a1";
+        ctx.fillText("Açık Denetim: " + todoAudit, 424, 326);
+        ctx.fillStyle = proj.has_git ? "#7ad4a1" : "#f5c26b";
+        ctx.fillText("Ayrı GitHub: " + (proj.has_git ? "Hazır" : "Kurulacak"), 424, 344);
+      } else {
+        ctx.fillStyle = "#c9bca8";
+        ctx.fillText("Henüz aktif proje yok", 424, 316);
+      }
+
+      // Potted plants
+      [[20, 330], [380, 44], [380, 330]].forEach(([px, py]) => {
+        drawPixelRect(px, py + 12, 14, 10, "#a85c3a");
+        drawPixelRect(px - 2, py, 18, 12, "#467d50");
+        drawPixelRect(px + 2, py - 5, 10, 7, "#5e9c68");
+      });
+
+      // Draw desks for all roles
+      ROLES.forEach(role => {
+        const dx = role.desk.x - 28;
+        const dy = role.desk.y + 8;
+        drawPixelRect(dx, dy, 56, 22, "#7a583b");
+        drawPixelRect(dx + 2, dy + 2, 52, 18, "#946c49");
+        // Laptop
+        drawPixelRect(dx + 18, dy + 4, 20, 11, "#2b2d30");
+        drawPixelRect(dx + 20, dy + 6, 16, 7, role.id === selectedRoleId ? "#8fd9a8" : "#5a829c");
+      });
+
+      // Draw pixel characters
+      const hasOpenAudit = proj && proj.denetim_counts.todo > 0;
+      ROLES.forEach(role => {
+        const pos = getRolePos(role);
+        const bob = (Math.floor(tick / 18) + role.id.length) % 2 === 0 ? 0 : -1;
+        const x = pos.x;
+        const y = pos.y + bob;
+
+        // Selection ring
+        if (role.id === selectedRoleId) {
+          ctx.strokeStyle = "#b85d38";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x - 16, y - 22, 32, 34);
+        }
+
+        // Body (shirt)
+        drawPixelRect(x - 8, y - 4, 16, 12, role.color);
+        // Head
+        drawPixelRect(x - 6, y - 16, 12, 12, "#f3cfb3");
+        // Hair
+        drawPixelRect(x - 7, y - 18, 14, 5, role.hair);
+        // Eyes
+        drawPixelRect(x - 3, y - 11, 2, 2, "#1e1a17");
+        drawPixelRect(x + 2, y - 11, 2, 2, "#1e1a17");
+
+        // Red beacon on CEO / CISO / CLO if open audit items exist
+        if (hasOpenAudit && (role.id === "CEO" || role.id === "CISO" || role.id === "CLO")) {
+          if (Math.floor(tick / 15) % 2 === 0) {
+            drawPixelRect(x + 10, y - 22, 6, 6, "#d93829");
+          }
+        }
+
+        // Role label
+        drawPixelRect(x - 18, y + 10, 36, 13, "rgba(35,31,26,0.85)");
+        ctx.fillStyle = "#fffdf8";
+        ctx.font = "bold 9px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(role.id, x, y + 19);
+        ctx.textAlign = "left";
+      });
+
+      // Active meeting banner
+      if (activeMeeting !== "none") {
+        drawPixelRect(418, 224, 196, 20, "#b85d38");
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 10px monospace";
+        ctx.fillText(MEETINGS[activeMeeting].title.slice(0, 28), 426, 237);
+      }
+
+      requestAnimationFrame(drawOffice);
+    }
+
+    function renderRoleStrip() {
+      const strip = document.getElementById("roleStrip");
+      strip.innerHTML = "";
+      const m = MEETINGS[activeMeeting];
+      const proj = getActiveProject();
+      const hasOpenAudit = proj && proj.denetim_counts.todo > 0;
+      ROLES.forEach(role => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "role-pill" + (role.id === selectedRoleId ? " selected" : "");
+        const dotClass = m.members.includes(role.id) ? "meet" : (hasOpenAudit && ["CEO","CISO","CLO"].includes(role.id) ? "warn" : "ok");
+        const strong = document.createElement("strong");
+        strong.textContent = role.name + " ";
+        const dot = document.createElement("span");
+        dot.className = "dot " + dotClass;
+        strong.appendChild(dot);
+        const sub = document.createElement("span");
+        sub.textContent = role.dept;
+        btn.appendChild(strong);
+        btn.appendChild(sub);
+        btn.addEventListener("click", () => {
+          selectedRoleId = role.id;
+          renderRoleStrip();
+          renderSidebar();
+        });
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderSidebar() {
+      const role = ROLES.find(r => r.id === selectedRoleId) || ROLES[0];
+      const box = document.getElementById("selectedRoleBox");
+      box.innerHTML = "";
+      const h3 = document.createElement("h3");
+      h3.textContent = role.name + " — " + role.dept;
+      const p1 = document.createElement("p");
+      p1.textContent = role.note;
+      const p2 = document.createElement("p");
+      p2.style.fontFamily = "var(--mono)";
+      p2.style.fontSize = "11px";
+      p2.textContent = "Skill: .agents/skills/" + role.skill + "/SKILL.md";
+      box.appendChild(h3);
+      box.appendChild(p1);
+      box.appendChild(p2);
+
+      const proj = getActiveProject();
+      const title = document.getElementById("projectTitle");
+      const badges = document.getElementById("projectBadges");
+      const content = document.getElementById("tabContent");
+      badges.innerHTML = "";
+      content.innerHTML = "";
+
+      if (proj) {
+        title.textContent = "Kat: " + proj.id;
+        const b1 = document.createElement("span");
+        b1.className = "badge " + (proj.denetim_counts.todo > 0 ? "warn" : "ok");
+        b1.textContent = "Denetim: " + proj.denetim_counts.done + "/" + (proj.denetim_counts.done + proj.denetim_counts.todo);
+        const b2 = document.createElement("span");
+        b2.className = "badge " + (proj.has_git ? "ok" : "warn");
+        b2.textContent = proj.has_git ? "GitHub Ayrı" : "Git Kurulacak";
+        badges.appendChild(b1);
+        badges.appendChild(b2);
+      } else {
+        title.textContent = "Ofis Hazır";
+      }
+
+      if (activeTab === "skills") {
+        officeData.skills.forEach(sk => {
+          const div = document.createElement("div");
+          div.className = "skill-item";
+          const s = document.createElement("strong");
+          s.textContent = sk.id;
+          const p = document.createElement("p");
+          p.textContent = sk.description || sk.path;
+          div.appendChild(s);
+          div.appendChild(p);
+          content.appendChild(div);
+        });
+        return;
+      }
+
+      const pre = document.createElement("pre");
+      pre.className = "doc";
+      if (!proj) {
+        pre.textContent = "projeler/ altında henüz proje yok. İlk projeyi açtığında burada canlı görünecek.";
+      } else {
+        const text = proj[activeTab] || "Bu dosya henüz oluşturulmadı (" + activeTab.toUpperCase() + ".md).";
+        pre.textContent = text;
+      }
+      content.appendChild(pre);
+    }
+
+    async function loadOffice() {
+      try {
+        const res = await fetch("/api/ofis", { cache: "no-store" });
+        officeData = await res.json();
+        const sel = document.getElementById("projectSelect");
+        sel.innerHTML = "";
+        if (officeData.projects.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "(Proje yok)";
+          sel.appendChild(opt);
+          activeProjectId = "";
+        } else {
+          officeData.projects.forEach(p => {
+            const opt = document.createElement("option");
+            opt.value = p.id;
+            opt.textContent = p.id;
+            sel.appendChild(opt);
+          });
+          if (!activeProjectId || !officeData.projects.some(p => p.id === activeProjectId)) {
+            activeProjectId = officeData.projects[0].id;
+          }
+          sel.value = activeProjectId;
+        }
+        document.getElementById("statusLine").textContent =
+          officeData.skills.length + " aktif skill · " + officeData.projects.length + " proje katı · Boşta 0 token";
+        renderRoleStrip();
+        renderSidebar();
+      } catch (err) {
+        document.getElementById("statusLine").textContent = "Sunucuya bağlanılamadı (panel/baslat.py çalıştırın).";
+      }
+    }
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      for (const role of ROLES) {
+        const pos = getRolePos(role);
+        if (Math.abs(cx - pos.x) <= 22 && Math.abs(cy - pos.y) <= 24) {
+          selectedRoleId = role.id;
+          renderRoleStrip();
+          renderSidebar();
+          break;
+        }
+      }
+    });
+
+    document.getElementById("projectSelect").addEventListener("change", (e) => {
+      activeProjectId = e.target.value;
+      renderRoleStrip();
+      renderSidebar();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadOffice);
+
+    document.querySelectorAll(".meeting-bar button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeMeeting = btn.dataset.meeting;
+        document.querySelectorAll(".meeting-bar button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderRoleStrip();
+      });
+    });
+
+    document.querySelectorAll("#tabBar button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll("#tabBar button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderSidebar();
+      });
+    });
+
+    loadOffice();
+    requestAnimationFrame(drawOffice);
+  </script>
+</body>
+</html>

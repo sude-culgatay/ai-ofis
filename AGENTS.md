@@ -10,7 +10,10 @@ Bu dosya ofisteki **tüm ajanlar ve projeler** için geçerli temel kurallardır
   - Her cümlede emoji ve klişe hashtag yığını.
   - Lafı dolandıran, gereksiz uzun metinler ve ilk 3 saniyesi sıkıcı video girişleri (*"Merhaba arkadaşlar bugün sizlere..."*).
   - Kaynak göstermeden uydurma bilgi, veri veya istatistik (bilinmiyorsa "bilinmiyor" veya "doğrulanmalı" de).
-- **Yapan ≠ Denetleyen:** Büyük bir çıktı (özellikle sosyal medya videosu, tasarım veya kod) üretildiğinde teslim etmeden önce eleştirel QA gözüyle puanla; zayıfsa revize et.
+- **Yapan ≠ Denetleyen (Bölüm Denetimi + CEO Son Onayı):**
+  - Her bölümün kendi uzman denetimi ayrıdır: Sosyal Medya (**CMO** — 8/10 eşiği), Tasarım (**CDO**), Güvenlik (**CISO**), Hukuk (**CLO**).
+  - Departmanlar arası uyum gerektiğinde **Toplantı Odası** açılır ve kararlar `TOPLANTI.md` dosyasına kaydedilir (`toplanti-ve-ceo`).
+  - Tüm bölüm denetimleri bittikten sonra **son denetleyici CEO** bütünlüğü kontrol eder ve kullanıcı onayına sunar.
 
 ## 2. Başlamadan Önce Netleştirme
 - Belirsiz veya büyük bir iş geldiğinde hemen üretime atlama.
